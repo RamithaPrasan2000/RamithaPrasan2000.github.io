@@ -157,7 +157,7 @@ const CONFIG = {
   role: "Mechanical Design Engineer",
   bio: "Mechanical Engineering graduate (University of Moratuwa) based in Singapore, currently developing robotic systems at the SUTD ROAR Laboratory. I integrate and test motors, drives and encoders, work on robot kinematics and ROS2-based control, and bring experience in SolidWorks design, GD&T drawings, FEA and hands-on prototyping, from Formula Student bodywork to 3D-printed prosthetics.",
   email: "dramithaprashan2000@gmail.com",
-  linkedin: "https://www.linkedin.com/in/your-profile",
+  linkedin: "https://www.linkedin.com/in/ramitha-abeyarathna-830b50217/",
   cv: "cv.pdf",                 // put your CV file in this folder with this name
   skills: {
     "CAD / CAM": ["SolidWorks", "AutoCAD", "NX", "HSMWorks", "Engineering Drawings", "GD&T"],
@@ -192,6 +192,9 @@ const CONFIG = {
     "Participant, CAD EAGER Competition by IESL (2023)"
   ],
   // Short project summaries (from the CV) shown on the cards
+  // Which gallery image to use as each card's thumbnail (1 = first image). Projects not listed use image 1.
+  covers: {
+  },
   summaries: {
     "Tubular-photobioreactor-system-for-tropical-countries": "Final Year Project · 2024–25. Designed and built an optimized tubular photobioreactor for cultivating Haematococcus pluvialis.",
     "Robot-Arm-with-6-Degree-of-Freedom-": "2023 · Designed and manufactured a 6-DOF robotic arm (200 g payload). Exhibited at EXMO 2023 as Mechanical Design Engineer.",
@@ -280,7 +283,10 @@ function loadCover(r) {
   p.then(md => {
     const card = document.querySelector(`.card[data-repo="${CSS.escape(r.name)}"]`);
     if (!card) return;
-    const img = md.match(/<img[^>]+src="([^"]+)"/i) || md.match(/!\[[^\]]*\]\(([^)\s]+)/);
+    // All images in README order; pick the one set in CONFIG.covers (1 = first image)
+    const all = [...md.matchAll(/<img[^>]+src="([^"]+)"|!\[[^\]]*\]\(([^)\s]+)/gi)].map(m => m[1] || m[2]);
+    const n = CONFIG.covers[r.name] || 1;
+    const img = all.length ? [null, all[Math.min(n, all.length) - 1]] : null;
     if (img) card.querySelector(".cover img").src = img[1];
     else card.querySelector(".cover").remove();
     const desc = card.querySelector(".desc");
