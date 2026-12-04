@@ -16,7 +16,7 @@
   nav .links a { color:var(--muted); margin-left:20px; font-size:.95rem; }
   nav .links a:hover { color:var(--text); }
   header { padding:90px 0 60px; display:flex; gap:32px; align-items:center; flex-wrap:wrap; }
-  header img { width:130px; height:130px; border-radius:50%; border:3px solid var(--border); }
+  header img { width:170px; height:170px; border-radius:50%; border:3px solid var(--accent); object-fit:cover; box-shadow:0 0 0 6px rgba(79,140,255,.15); }
   h1 { font-size:2.6rem; line-height:1.2; }
   .role { color:var(--accent); font-size:1.2rem; margin:6px 0 12px; }
   .bio { color:var(--muted); max-width:600px; }
@@ -183,7 +183,7 @@ $("bio").textContent = CONFIG.bio;
 $("year").textContent = new Date().getFullYear();
 $("cvBtn").href = CONFIG.cv;
 $("ghBtn").href = `https://github.com/${CONFIG.githubUsername}`;
-$("avatar").src = `https://github.com/${CONFIG.githubUsername}.png`;
+$("avatar").src = "profile.jpg";
 $("skills").innerHTML = Object.entries(CONFIG.skills).map(([group, list]) =>
   `<h3 class="sk-title">${group}</h3><div class="skills">${list.map(s => `<span>${s}</span>`).join("")}</div>`).join("");
 $("exp").innerHTML = CONFIG.experience.map(e => `
