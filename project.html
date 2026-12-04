@@ -29,6 +29,8 @@
   #content code { background:var(--card); padding:2px 6px; border-radius:4px; }
   #content table { border-collapse:collapse; margin:14px 0; }
   #content th, #content td { border:1px solid var(--border); padding:6px 12px; }
+  #content a.doc { display:inline-block; padding:8px 14px; margin:4px 0; border:1px solid var(--accent); border-radius:8px; }
+  #content a.doc:hover { background:var(--accent); color:#fff; }
   .gallery { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:16px; }
   .gallery img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:10px; border:1px solid var(--border); background:var(--card); cursor:zoom-in; transition:transform .15s, border-color .15s; }
   .gallery img:hover { transform:scale(1.02); border-color:var(--accent); }
@@ -77,7 +79,9 @@
 
 <script>
 const USER = "RamithaPrasan2000";
-const repo = new URLSearchParams(location.search).get("repo");
+const params = new URLSearchParams(location.search);
+const repo = params.get("repo");
+const isCred = params.get("type") === "cred";
 const $ = id => document.getElementById(id);
 $("year").textContent = new Date().getFullYear();
 
@@ -94,7 +98,15 @@ if (!repo) {
   $("btns").innerHTML = `<a class="btn" href="index.html#projects">← Back to projects</a>
     <a class="btn" href="${repoUrl}" target="_blank">View files on GitHub</a>`;
 
-  fetch(`https://api.github.com/repos/${USER}/${repo}/readme`, { headers: { Accept: "application/vnd.github.raw" } })
+  if (isCred) {
+    document.querySelector(".tag").textContent = "Certification / Recommendation";
+    $("btns").firstElementChild.href = "index.html#credentials";
+    $("btns").firstElementChild.textContent = "← Back";
+    document.querySelector("nav .wrap > a:last-child").href = "index.html#credentials";
+  }
+  // Raw file server first (no per-visitor API limit), GitHub API as a fallback
+  fetch(`https://raw.githubusercontent.com/${USER}/${repo}/HEAD/README.md`)
+    .then(r => r.ok ? r : fetch(`https://api.github.com/repos/${USER}/${repo}/readme`, { headers: { Accept: "application/vnd.github.raw" } }))
     .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
     .then(md => {
       const box = $("content");
@@ -106,7 +118,11 @@ if (!repo) {
         img.remove();
         if (parent && parent !== box && !parent.textContent.trim() && !parent.querySelector("img")) parent.remove();
       });
-      box.querySelectorAll("a").forEach(a => a.target = "_blank");
+      box.querySelectorAll("a").forEach(a => {
+        a.target = "_blank";
+        // Make PDF / document links stand out as buttons
+        if (/\.pdf($|\?)|\/files\//i.test(a.href)) { a.classList.add("doc"); a.textContent = "📄 " + a.textContent; }
+      });
       if (!box.textContent.trim()) box.innerHTML = `<p class="status">Details coming soon.</p>`;
       if (images.length) {
         $("gallerySec").style.display = "";

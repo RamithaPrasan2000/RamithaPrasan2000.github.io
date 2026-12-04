@@ -50,7 +50,7 @@
 </head>
 <body>
 <nav><div class="wrap"><strong id="navName"></strong>
-  <div class="links"><a href="#about">Skills</a><a href="#education">Education</a><a href="#projects">Projects</a><a href="#contact">Contact</a></div></div></nav>
+  <div class="links"><a href="#about">Skills</a><a href="#education">Education</a><a href="#projects">Projects</a><a href="#credentials">Certifications</a><a href="#contact">Contact</a></div></div></nav>
 
 <div class="wrap">
   <header>
@@ -79,8 +79,12 @@
 
   <section id="projects">
     <h2>Design Projects</h2>
-    <div class="filters" id="filters"></div>
     <div class="grid" id="grid"><p class="status">Loading projects from GitHub…</p></div>
+  </section>
+
+  <section id="credentials">
+    <h2>Certifications &amp; Recommendations</h2>
+    <div class="grid" id="credGrid"></div>
   </section>
 
   <section id="contact">
@@ -110,10 +114,17 @@ const CONFIG = {
   education: [
     { title: "B.Sc. (Hons) in Mechanical Engineering", place: "University of Moratuwa, Sri Lanka", years: "20XX – 20XX" }
   ],
-  // Repos that open as a full project page on this site (add more names to this list)
-  showcase: ["Bicycle-brake-system-reverse-engineering"],
-  pinned: ["Bicycle-brake-system-reverse-engineering"],   // repo names to show first
-  hide: [],                     // repo names to hide
+  // Every repo opens as a page on this site. These go in "Certifications & Recommendations" instead of projects:
+  credentials: [
+    "Achievements-Awards",
+    "Professional-Development-Certifications",
+    "Residential-English-Course-Certificates",
+    "Internship-service-letter-and-report",
+    "Service-Confirmation-Letter-Nevil-Industries-Pvt-Ltd",
+    "Service-Letter-From-StrataMech-Design-Consultancy-Pvt.-Ltd."
+  ],
+  pinned: ["Bicycle-brake-system-reverse-engineering"],   // repo names to show first, in this order
+  hide: [],                     // repo names to hide completely
   showForks: false
 };
 /* =================================== */
@@ -138,29 +149,34 @@ $("contactBtns").innerHTML = `
 const esc = s => (s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let repos = [];
 
-function render(lang) {
-  const list = lang === "All" ? repos : repos.filter(r => r.language === lang);
-  $("grid").innerHTML = list.map(r => {
-    const sc = CONFIG.showcase.includes(r.name);
-    const page = `project.html?repo=${encodeURIComponent(r.name)}`;
+function cards(list, kind) {
+  return list.map(r => {
+    const page = `project.html?repo=${encodeURIComponent(r.name)}${kind === "cred" ? "&type=cred" : ""}`;
     return `
-    <div class="card${sc ? " showcase" : ""}" data-repo="${esc(r.name)}">
-      ${sc ? `<a href="${page}" class="cover"><img alt="" loading="lazy"></a>` : ""}
-      <h3>${sc ? `<a href="${page}" style="color:inherit">` : ""}${esc(r.name.replace(/[-_]/g, " "))}${sc ? "</a>" : ""}</h3>
-      <p class="desc">${esc(r.description) || (sc ? "" : "No description yet.")}</p>
-      <div class="meta"><span>Updated ${new Date(r.pushed_at).toLocaleDateString()}</span></div>
-      <div class="links">${sc ? `<a href="${page}">View project →</a>` : ""}
-        <a href="${r.html_url}" target="_blank">GitHub →</a></div>
+    <div class="card" data-repo="${esc(r.name)}">
+      <a href="${page}" class="cover"><img alt="" loading="lazy"></a>
+      <h3><a href="${page}" style="color:inherit">${esc(r.name.replace(/[-_]+/g, " ").trim())}</a></h3>
+      <p class="desc">${esc(r.description)}</p>
+      <div class="links"><a href="${page}">${kind === "cred" ? "View →" : "View project →"}</a></div>
     </div>`;
-  }).join("") || `<p class="status">No projects found.</p>`;
-  list.filter(r => CONFIG.showcase.includes(r.name)).forEach(loadCover);
+  }).join("");
 }
 
-// For showcase projects: use the first README image as the cover and the first paragraph as the summary
+function render() {
+  const isCred = r => CONFIG.credentials.includes(r.name);
+  const projects = repos.filter(r => !isCred(r)), creds = repos.filter(isCred);
+  $("grid").innerHTML = cards(projects, "proj") || `<p class="status">No projects found.</p>`;
+  $("credGrid").innerHTML = cards(creds, "cred");
+  if (!creds.length) $("credentials").style.display = "none";
+  repos.forEach(loadCover);
+}
+
+// Use the first README image as the card cover and the first paragraph as the summary the first README image as the cover and the first paragraph as the summary
 const readmeCache = {};
 function loadCover(r) {
-  const p = readmeCache[r.name] ||= fetch(`https://api.github.com/repos/${CONFIG.githubUsername}/${r.name}/readme`,
-      { headers: { Accept: "application/vnd.github.raw" } }).then(x => x.ok ? x.text() : "").catch(() => "");
+  // raw.githubusercontent.com has no per-visitor API limit
+  const p = readmeCache[r.name] ||= fetch(`https://raw.githubusercontent.com/${CONFIG.githubUsername}/${r.name}/${r.default_branch}/README.md`)
+      .then(x => x.ok ? x.text() : "").catch(() => "");
   p.then(md => {
     const card = document.querySelector(`.card[data-repo="${CSS.escape(r.name)}"]`);
     if (!card) return;
@@ -185,15 +201,7 @@ fetch(`https://api.github.com/users/${CONFIG.githubUsername}/repos?per_page=100&
       if (pa !== -1 || pb !== -1) return (pa === -1 ? 999 : pa) - (pb === -1 ? 999 : pb);
       return b.stargazers_count - a.stargazers_count || new Date(b.pushed_at) - new Date(a.pushed_at);
     });
-    const langs = ["All", ...new Set(repos.map(r => r.language).filter(Boolean))];
-    $("filters").innerHTML = langs.map(l => `<button data-l="${esc(l)}">${esc(l)}</button>`).join("");
-    $("filters").onclick = e => {
-      if (!e.target.dataset.l) return;
-      [...$("filters").children].forEach(b => b.classList.toggle("active", b === e.target));
-      render(e.target.dataset.l);
-    };
-    $("filters").firstChild.classList.add("active");
-    render("All");
+    render();
   })
   .catch(() => $("grid").innerHTML = `<p class="status">Couldn't load projects. Check the GitHub username in the settings. <a href="https://github.com/${CONFIG.githubUsername}">See them on GitHub →</a></p>`);
 </script>
