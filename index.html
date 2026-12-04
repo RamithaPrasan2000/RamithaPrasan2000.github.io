@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ramitha | Portfolio</title>
-<meta name="description" content="Portfolio of Ramitha: engineering projects and experience.">
+<meta name="description" content="Portfolio of Ramitha Abeyarathna, Mechanical Design Engineer: CAD, FEA, GD&amp;T and product design projects.">
 <style>
   :root { --bg:#0f1115; --card:#171a21; --text:#e6e8ee; --muted:#9aa3b2; --accent:#4f8cff; --border:#262b36; }
   * { box-sizing:border-box; margin:0; padding:0; }
@@ -27,6 +27,10 @@
   h2 { font-size:1.6rem; margin-bottom:24px; }
   .skills { display:flex; flex-wrap:wrap; gap:10px; }
   .skills span { background:var(--card); border:1px solid var(--border); padding:6px 14px; border-radius:20px; font-size:.9rem; }
+  .sk-title { font-size:1rem; color:var(--muted); font-weight:600; margin:18px 0 10px; }
+  .sk-title:first-child { margin-top:0; }
+  .edu { background:var(--card); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:8px; padding:16px 20px; margin-bottom:12px; }
+  .muted { color:var(--muted); font-size:.92rem; }
   .filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
   .filters button { background:var(--card); color:var(--muted); border:1px solid var(--border); padding:6px 14px; border-radius:20px; cursor:pointer; }
   .filters button.active { color:#fff; border-color:var(--accent); background:var(--accent); }
@@ -44,7 +48,7 @@
 </head>
 <body>
 <nav><div class="wrap"><strong id="navName"></strong>
-  <div class="links"><a href="#about">About</a><a href="#projects">Projects</a><a href="#contact">Contact</a></div></div></nav>
+  <div class="links"><a href="#about">Skills</a><a href="#education">Education</a><a href="#projects">Projects</a><a href="#contact">Contact</a></div></div></nav>
 
 <div class="wrap">
   <header>
@@ -62,12 +66,17 @@
   </header>
 
   <section id="about">
-    <h2>Skills</h2>
-    <div class="skills" id="skills"></div>
+    <h2>Technical Skills</h2>
+    <div id="skills"></div>
+  </section>
+
+  <section id="education">
+    <h2>Education</h2>
+    <div id="edu"></div>
   </section>
 
   <section id="projects">
-    <h2>Projects</h2>
+    <h2>Design Projects</h2>
     <div class="filters" id="filters"></div>
     <div class="grid" id="grid"><p class="status">Loading projects from GitHub…</p></div>
   </section>
@@ -85,12 +94,20 @@
 const CONFIG = {
   githubUsername: "RamithaPrasan2000",
   name: "Ramitha Abeyarathna",
-  role: "Engineer | Software Developer",
-  bio: "Graduate of the University of Moratuwa. I build software and engineering projects. Here are some of the things I've worked on.",
+  role: "Mechanical Design Engineer",
+  bio: "Mechanical engineering graduate from the University of Moratuwa, focused on product and machine design: from concept and 3D CAD to analysis, detailed drawings and manufacturing.",
   email: "dramithaprashan2000@gmail.com",
   linkedin: "https://www.linkedin.com/in/your-profile",
   cv: "cv.pdf",                 // put your CV file in this folder with this name
-  skills: ["Python", "JavaScript", "C++", "Git", "SQL", "Machine Learning"],
+  skills: {
+    "CAD & Drafting": ["SolidWorks", "AutoCAD", "Fusion 360", "CATIA", "Sheet Metal & Weldments", "Assembly Design"],
+    "Analysis & Simulation": ["FEA (ANSYS / SolidWorks Simulation)", "Stress & Tolerance Analysis", "Motion Studies", "MATLAB"],
+    "Design for Manufacturing": ["GD&T (ASME Y14.5)", "DFM / DFA", "Machining & Fabrication", "3D Printing & Prototyping", "Material Selection"],
+    "Documentation & Tools": ["Engineering Drawings", "BOM Management", "Python", "Git / GitHub"]
+  },
+  education: [
+    { title: "B.Sc. (Hons) in Mechanical Engineering", place: "University of Moratuwa, Sri Lanka", years: "20XX – 20XX" }
+  ],
   pinned: [],                   // repo names to show first, e.g. ["my-best-project"]
   hide: [],                     // repo names to hide
   showForks: false
@@ -105,7 +122,10 @@ $("year").textContent = new Date().getFullYear();
 $("cvBtn").href = CONFIG.cv;
 $("ghBtn").href = `https://github.com/${CONFIG.githubUsername}`;
 $("avatar").src = `https://github.com/${CONFIG.githubUsername}.png`;
-$("skills").innerHTML = CONFIG.skills.map(s => `<span>${s}</span>`).join("");
+$("skills").innerHTML = Object.entries(CONFIG.skills).map(([group, list]) =>
+  `<h3 class="sk-title">${group}</h3><div class="skills">${list.map(s => `<span>${s}</span>`).join("")}</div>`).join("");
+$("edu").innerHTML = CONFIG.education.map(e =>
+  `<div class="edu"><strong>${e.title}</strong><div class="muted">${e.place} · ${e.years}</div></div>`).join("");
 $("contactBtns").innerHTML = `
   <a class="btn primary" href="mailto:${CONFIG.email}">Email</a>
   <a class="btn" href="${CONFIG.linkedin}" target="_blank">LinkedIn</a>
