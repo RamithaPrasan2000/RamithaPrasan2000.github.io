@@ -37,6 +37,8 @@
   .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(290px,1fr)); gap:18px; }
   .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; display:flex; flex-direction:column; transition:transform .15s, border-color .15s; }
   .card:hover { transform:translateY(-3px); border-color:var(--accent); }
+  .cover { display:block; margin:-20px -20px 16px; }
+  .cover img { width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:12px 12px 0 0; display:block; background:#0b0d11; }
   .card h3 { font-size:1.1rem; margin-bottom:8px; word-break:break-word; }
   .card p { color:var(--muted); font-size:.92rem; flex:1; }
   .meta { display:flex; gap:14px; margin-top:14px; font-size:.82rem; color:var(--muted); flex-wrap:wrap; }
@@ -108,7 +110,9 @@ const CONFIG = {
   education: [
     { title: "B.Sc. (Hons) in Mechanical Engineering", place: "University of Moratuwa, Sri Lanka", years: "20XX – 20XX" }
   ],
-  pinned: [],                   // repo names to show first, e.g. ["my-best-project"]
+  // Repos that open as a full project page on this site (add more names to this list)
+  showcase: ["Bicycle-brake-system-reverse-engineering"],
+  pinned: ["Bicycle-brake-system-reverse-engineering"],   // repo names to show first
   hide: [],                     // repo names to hide
   showForks: false
 };
@@ -136,15 +140,39 @@ let repos = [];
 
 function render(lang) {
   const list = lang === "All" ? repos : repos.filter(r => r.language === lang);
-  $("grid").innerHTML = list.map(r => `
-    <div class="card">
-      <h3>${esc(r.name.replace(/[-_]/g, " "))}</h3>
-      <p>${esc(r.description) || "No description yet."}</p>
-      <div class="meta">${r.language ? `<span>● ${esc(r.language)}</span>` : ""}
-        <span>★ ${r.stargazers_count}</span><span>Updated ${new Date(r.pushed_at).toLocaleDateString()}</span></div>
-      <div class="links"><a href="${r.html_url}" target="_blank">Code →</a>
-        ${r.homepage ? `<a href="${esc(r.homepage)}" target="_blank">Live demo →</a>` : ""}</div>
-    </div>`).join("") || `<p class="status">No projects found.</p>`;
+  $("grid").innerHTML = list.map(r => {
+    const sc = CONFIG.showcase.includes(r.name);
+    const page = `project.html?repo=${encodeURIComponent(r.name)}`;
+    return `
+    <div class="card${sc ? " showcase" : ""}" data-repo="${esc(r.name)}">
+      ${sc ? `<a href="${page}" class="cover"><img alt="" loading="lazy"></a>` : ""}
+      <h3>${sc ? `<a href="${page}" style="color:inherit">` : ""}${esc(r.name.replace(/[-_]/g, " "))}${sc ? "</a>" : ""}</h3>
+      <p class="desc">${esc(r.description) || (sc ? "" : "No description yet.")}</p>
+      <div class="meta"><span>Updated ${new Date(r.pushed_at).toLocaleDateString()}</span></div>
+      <div class="links">${sc ? `<a href="${page}">View project →</a>` : ""}
+        <a href="${r.html_url}" target="_blank">GitHub →</a></div>
+    </div>`;
+  }).join("") || `<p class="status">No projects found.</p>`;
+  list.filter(r => CONFIG.showcase.includes(r.name)).forEach(loadCover);
+}
+
+// For showcase projects: use the first README image as the cover and the first paragraph as the summary
+const readmeCache = {};
+function loadCover(r) {
+  const p = readmeCache[r.name] ||= fetch(`https://api.github.com/repos/${CONFIG.githubUsername}/${r.name}/readme`,
+      { headers: { Accept: "application/vnd.github.raw" } }).then(x => x.ok ? x.text() : "").catch(() => "");
+  p.then(md => {
+    const card = document.querySelector(`.card[data-repo="${CSS.escape(r.name)}"]`);
+    if (!card) return;
+    const img = md.match(/<img[^>]+src="([^"]+)"/i) || md.match(/!\[[^\]]*\]\(([^)\s]+)/);
+    if (img) card.querySelector(".cover img").src = img[1];
+    else card.querySelector(".cover").remove();
+    const desc = card.querySelector(".desc");
+    if (!desc.textContent) {
+      const para = md.split(/\n\s*\n/).map(s => s.trim()).find(s => s && !/^[#<!\[]/.test(s)) || "";
+      desc.textContent = para.length > 160 ? para.slice(0, 157) + "…" : para;
+    }
+  });
 }
 
 fetch(`https://api.github.com/users/${CONFIG.githubUsername}/repos?per_page=100&sort=pushed`)
