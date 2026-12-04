@@ -31,6 +31,9 @@
   .sk-title:first-child { margin-top:0; }
   .edu { background:var(--card); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:8px; padding:16px 20px; margin-bottom:12px; }
   .muted { color:var(--muted); font-size:.92rem; }
+  .edu .row { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .edu ul { margin:10px 0 6px 20px; color:#c9ced8; font-size:.95rem; }
+  .edu li { margin-bottom:4px; }
   .filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
   .filters button { background:var(--card); color:var(--muted); border:1px solid var(--border); padding:6px 14px; border-radius:20px; cursor:pointer; }
   .filters button.active { color:#fff; border-color:var(--accent); background:var(--accent); }
@@ -50,7 +53,7 @@
 </head>
 <body>
 <nav><div class="wrap"><strong id="navName"></strong>
-  <div class="links"><a href="#about">Skills</a><a href="#education">Education</a><a href="#projects">Projects</a><a href="#credentials">Certifications</a><a href="#contact">Contact</a></div></div></nav>
+  <div class="links"><a href="#about">Skills</a><a href="#experience">Experience</a><a href="#education">Education</a><a href="#projects">Projects</a><a href="#credentials">Certifications</a><a href="#contact">Contact</a></div></div></nav>
 
 <div class="wrap">
   <header>
@@ -72,9 +75,16 @@
     <div id="skills"></div>
   </section>
 
+  <section id="experience">
+    <h2>Experience</h2>
+    <div id="exp"></div>
+  </section>
+
   <section id="education">
     <h2>Education</h2>
     <div id="edu"></div>
+    <h2 style="margin-top:36px">Achievements &amp; Awards</h2>
+    <div id="awards"></div>
   </section>
 
   <section id="projects">
@@ -101,19 +111,54 @@ const CONFIG = {
   githubUsername: "RamithaPrasan2000",
   name: "Ramitha Abeyarathna",
   role: "Mechanical Design Engineer",
-  bio: "Mechanical engineering graduate from the University of Moratuwa, focused on product and machine design: from concept and 3D CAD to analysis, detailed drawings and manufacturing.",
+  bio: "Mechanical Engineering graduate (University of Moratuwa) based in Singapore, currently developing robotic systems at the SUTD ROAR Laboratory. I integrate and test motors, drives and encoders, work on robot kinematics and ROS2-based control, and bring experience in SolidWorks design, GD&T drawings, FEA and hands-on prototyping, from Formula Student bodywork to 3D-printed prosthetics.",
   email: "dramithaprashan2000@gmail.com",
   linkedin: "https://www.linkedin.com/in/your-profile",
   cv: "cv.pdf",                 // put your CV file in this folder with this name
   skills: {
-    "CAD & Drafting": ["SolidWorks", "AutoCAD", "Fusion 360", "CATIA", "Sheet Metal & Weldments", "Assembly Design"],
-    "Analysis & Simulation": ["FEA (ANSYS / SolidWorks Simulation)", "Stress & Tolerance Analysis", "Motion Studies", "MATLAB"],
-    "Design for Manufacturing": ["GD&T (ASME Y14.5)", "DFM / DFA", "Machining & Fabrication", "3D Printing & Prototyping", "Material Selection"],
-    "Documentation & Tools": ["Engineering Drawings", "BOM Management", "Python", "Git / GitHub"]
+    "CAD / CAM": ["SolidWorks", "AutoCAD", "NX", "HSMWorks", "Engineering Drawings", "GD&T"],
+    "Simulation & Analysis": ["Ansys", "FEA", "Thermal Analysis", "MATLAB"],
+    "Robotics & Motion": ["Motor, Drive & Encoder Integration", "Robot Kinematics & Dynamics", "ROS2"],
+    "Manufacturing & Prototyping": ["3D Printing", "MIG Welding", "NC Bending", "Sheet Metal Fabrication", "Mould Design", "DFM / DFA"],
+    "Programming & Software": ["Python", "C++", "MATLAB", "MS Excel", "Adobe Illustrator"],
+    "Electronics & Lab Tools": ["Oscilloscope", "Multimeter", "Soldering", "PCB Design"]
   },
-  education: [
-    { title: "B.Sc. (Hons) in Mechanical Engineering", place: "University of Moratuwa, Sri Lanka", years: "20XX – 20XX" }
+  experience: [
+    { title: "Training Mechanical Engineer", place: "ROAR Laboratory, Singapore University of Technology and Design, Singapore", years: "Aug 2026 – Present",
+      points: ["Developing novel robotic systems, covering mechanical design, prototyping and electromechanical integration.",
+               "Integrating and testing motors, drives and encoders for robotic actuation; troubleshooting hardware during system bring-up.",
+               "Working on robot kinematics and ROS2-based software for robot motion and control."] },
+    { title: "Mechanical Design Engineer", place: "StrataMech Pvt. Ltd., Sri Lanka", years: "Sep 2025 – Jul 2026",
+      points: ["Engineered custom 3D-printed prosthetic solutions in SolidWorks, optimizing biomechanical integrity and producing standardized technical drawings with strict geometric tolerances."] },
+    { title: "Aerodynamics Engineer", place: "Team Falcone E (Formula Student), Sri Lanka", years: "May 2023 – Jul 2025",
+      points: ["Designed and manufactured body panels from XPS moulds using surface modelling, mould design and G-code generation in HSMWorks."],
+      repo: "Team-Falcone-E-projects" },
+    { title: "Trainee Mechanical Engineer", place: "Vega Innovations (Pvt) Ltd, Sri Lanka", years: "Dec 2023 – May 2024",
+      points: ["Fabricated Vega ATX bodywork and rewelding jigs; optimized a 150 kW charger thermal system in MATLAB.",
+               "Hands-on with workshop machinery, metal fabrication and 3D printing under strict safety compliance."],
+      repo: "Vega-ATX-Bodywork" }
   ],
+  education: [
+    { title: "B.Sc. (Hons) in Engineering, Mechanical Engineering", place: "University of Moratuwa, Sri Lanka", years: "Jun 2021 – Jun 2025" },
+    { title: "G.C.E. Advanced Level – Physical Science", place: "St. Joseph Vaz College, Wennappuwa · 3 A's (District Rank 6)", years: "2017 – 2019" }
+  ],
+  awards: [
+    "3rd Place, Impacto Robotics Challenge (2024)",
+    "8th Place, CAD EAGER Competition by IESL (2024)",
+    "Participant, CAD EAGER Competition by IESL (2023)"
+  ],
+  // Short project summaries (from the CV) shown on the cards
+  summaries: {
+    "Tubular-photobioreactor-system-for-tropical-countries": "Final Year Project · 2024–25. Designed and built an optimized tubular photobioreactor for cultivating Haematococcus pluvialis.",
+    "Robot-Arm-with-6-Degree-of-Freedom-": "2023 · Designed and manufactured a 6-DOF robotic arm (200 g payload). Exhibited at EXMO 2023 as Mechanical Design Engineer.",
+    "Vega-ATX-Bodywork": "Internship · 2023–24. Sheet metal bodywork with NC bending and MIG welding: seats, light mounts, panels and seat-locking systems.",
+    "Jigs-and-3D-Printed-Parts-for-Vega-ETX": "Internship · 2023–24. Four welding jigs and 3D-printed parts to fix mounting issues on the Vega ETX three-wheeler chassis.",
+    "Kayak-ergometer": "2024 · Mechanical design and build with a one-way clutch bearing, balanced to simulate a realistic on-water feel.",
+    "Team-Falcone-E-projects": "Formula Student · 2023–25. Body panels from XPS moulds: surface modelling, mould design and HSMWorks CAM.",
+    "IoT-medibox": "Semester 4 · 2023. IoT Medibox PCB design for the EN2853 Embedded Systems module.",
+    "Bicycle-brake-system-reverse-engineering": "Semester 3 · 2023. Analyzed and redesigned a bicycle brake system to improve performance and safety.",
+    "Free-Lancing-projects": "Fiverr · 2022. Custom hood rack, coffee machine enclosure and a conceptual tricycle."
+  },
   // Every repo opens as a page on this site. These go in "Certifications & Recommendations" instead of projects:
   credentials: [
     "Achievements-Awards",
@@ -123,7 +168,9 @@ const CONFIG = {
     "Service-Confirmation-Letter-Nevil-Industries-Pvt-Ltd",
     "Service-Letter-From-StrataMech-Design-Consultancy-Pvt.-Ltd."
   ],
-  pinned: ["Bicycle-brake-system-reverse-engineering"],   // repo names to show first, in this order
+  pinned: ["Team-Falcone-E-projects", "Robot-Arm-with-6-Degree-of-Freedom-", "Vega-ATX-Bodywork",
+           "Tubular-photobioreactor-system-for-tropical-countries", "Jigs-and-3D-Printed-Parts-for-Vega-ETX",
+           "Kayak-ergometer"],   // repo names to show first, in this order
   hide: [],                     // repo names to hide completely
   showForks: false
 };
@@ -139,6 +186,14 @@ $("ghBtn").href = `https://github.com/${CONFIG.githubUsername}`;
 $("avatar").src = `https://github.com/${CONFIG.githubUsername}.png`;
 $("skills").innerHTML = Object.entries(CONFIG.skills).map(([group, list]) =>
   `<h3 class="sk-title">${group}</h3><div class="skills">${list.map(s => `<span>${s}</span>`).join("")}</div>`).join("");
+$("exp").innerHTML = CONFIG.experience.map(e => `
+  <div class="edu">
+    <div class="row"><strong>${e.title}</strong><span class="muted">${e.years}</span></div>
+    <div class="muted">${e.place}</div>
+    <ul>${e.points.map(p => `<li>${p}</li>`).join("")}</ul>
+    ${e.repo ? `<a href="project.html?repo=${encodeURIComponent(e.repo)}">See related project →</a>` : ""}
+  </div>`).join("");
+$("awards").innerHTML = `<div class="skills">${CONFIG.awards.map(a => `<span>🏆 ${a}</span>`).join("")}</div>`;
 $("edu").innerHTML = CONFIG.education.map(e =>
   `<div class="edu"><strong>${e.title}</strong><div class="muted">${e.place} · ${e.years}</div></div>`).join("");
 $("contactBtns").innerHTML = `
@@ -156,7 +211,7 @@ function cards(list, kind) {
     <div class="card" data-repo="${esc(r.name)}">
       <a href="${page}" class="cover"><img alt="" loading="lazy"></a>
       <h3><a href="${page}" style="color:inherit">${esc(r.name.replace(/[-_]+/g, " ").trim())}</a></h3>
-      <p class="desc">${esc(r.description)}</p>
+      <p class="desc">${esc(CONFIG.summaries[r.name] || r.description)}</p>
       <div class="links"><a href="${page}">${kind === "cred" ? "View →" : "View project →"}</a></div>
     </div>`;
   }).join("");
