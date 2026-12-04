@@ -180,8 +180,10 @@ const CONFIG = {
       points: ["Developing novel robotic systems, covering mechanical design, prototyping and electromechanical integration.",
                "Integrating and testing motors, drives and encoders for robotic actuation; troubleshooting hardware during system bring-up.",
                "Working on robot kinematics and ROS2-based software for robot motion and control."] },
-    { title: "Mechanical Design Engineer", place: "StrataMech Pvt. Ltd., Sri Lanka", years: "Sep 2025 – Jul 2026",
-      points: ["Engineered custom 3D-printed prosthetic solutions in SolidWorks, optimizing biomechanical integrity and producing standardized technical drawings with strict geometric tolerances."] },
+    { title: "Mechanical Design Engineer", place: "StrataMech Design Consultancy (Pvt) Ltd, Sri Lanka", years: "Sep 2025 – Jul 2026",
+      points: ["Engineered custom 3D-printed prosthetic solutions in SolidWorks, optimizing biomechanical integrity and producing standardized technical drawings with strict geometric tolerances.",
+               "Designed the MS-1 modular below-knee prosthetic system: quick-release locking mechanism, pyramid alignment interface and energy-storing foot."],
+      repo: "Service-Letter-From-StrataMech-Design-Consultancy-Pvt.-Ltd." },
     { title: "Aerodynamics Engineer", place: "Team Falcone E (Formula Student), Sri Lanka", years: "May 2023 – Jul 2025",
       points: ["Designed and manufactured body panels from XPS moulds using surface modelling, mould design and G-code generation in HSMWorks."],
       repo: "Team-Falcone-E-projects" },
@@ -205,7 +207,12 @@ const CONFIG = {
     "Team-Falcone-E-projects": 5,
     "Robot-Arm-with-6-Degree-of-Freedom-": 4
   },
+  // Card titles for repos whose names don't read well
+  titles: {
+    "Service-Letter-From-StrataMech-Design-Consultancy-Pvt.-Ltd.": "MS-1 Below-Knee Prosthetic System (StrataMech)"
+  },
   summaries: {
+    "Service-Letter-From-StrataMech-Design-Consultancy-Pvt.-Ltd.": "StrataMech Design Consultancy · 2025–26. Modular transtibial prosthesis: quick-release button lock, pyramid alignment adapter and energy-storing ribbed foot, designed in SolidWorks.",
     "Tubular-photobioreactor-system-for-tropical-countries": "Final Year Project · 2024–25. Designed and built an optimized tubular photobioreactor for cultivating Haematococcus pluvialis.",
     "Robot-Arm-with-6-Degree-of-Freedom-": "2023 · Designed and manufactured a 6-DOF robotic arm (200 g payload). Exhibited at EXMO 2023 as Mechanical Design Engineer.",
     "Vega-ATX-Bodywork": "Internship · 2023–24. Sheet metal bodywork with NC bending and MIG welding: seats, light mounts, panels and seat-locking systems.",
@@ -222,10 +229,9 @@ const CONFIG = {
     "Professional-Development-Certifications",
     "Residential-English-Course-Certificates",
     "Internship-service-letter-and-report",
-    "Service-Confirmation-Letter-Nevil-Industries-Pvt-Ltd",
-    "Service-Letter-From-StrataMech-Design-Consultancy-Pvt.-Ltd."
+    "Service-Confirmation-Letter-Nevil-Industries-Pvt-Ltd"
   ],
-  pinned: ["Team-Falcone-E-projects", "Robot-Arm-with-6-Degree-of-Freedom-", "Vega-ATX-Bodywork",
+  pinned: ["Service-Letter-From-StrataMech-Design-Consultancy-Pvt.-Ltd.", "Team-Falcone-E-projects", "Robot-Arm-with-6-Degree-of-Freedom-", "Vega-ATX-Bodywork",
            "Tubular-photobioreactor-system-for-tropical-countries", "Jigs-and-3D-Printed-Parts-for-Vega-ETX",
            "Kayak-ergometer"],   // repo names to show first, in this order
   hide: [],                     // repo names to hide completely
@@ -267,7 +273,7 @@ function cards(list, kind) {
     return `
     <div class="card" data-repo="${esc(r.name)}">
       <a href="${page}" class="cover"><img alt="" loading="lazy"></a>
-      <h3><a href="${page}" style="color:inherit">${esc(r.name.replace(/[-_]+/g, " ").trim())}</a></h3>
+      <h3><a href="${page}" style="color:inherit">${esc(CONFIG.titles[r.name] || r.name.replace(/[-_]+/g, " ").trim())}</a></h3>
       <p class="desc">${esc(CONFIG.summaries[r.name] || r.description)}</p>
       <div class="links"><a href="${page}">${kind === "cred" ? "View →" : "View project →"}</a></div>
     </div>`;
