@@ -70,10 +70,18 @@
   /* Project cards */
   .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:22px; }
   .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; display:flex; flex-direction:column; box-shadow:var(--shadow); transition:transform .3s, box-shadow .3s, border-color .3s; overflow:hidden; }
-  .card:hover { transform:translateY(-6px); box-shadow:0 18px 40px rgba(11,37,69,.15); border-color:var(--accent); }
+  .card { position:relative; }
+  .card:hover { transform:translateY(-6px) scale(1.05); box-shadow:0 22px 50px rgba(11,37,69,.2); border-color:var(--accent); z-index:3; }
   .cover { display:block; margin:-20px -20px 16px; overflow:hidden; background:var(--alt); }
-  .cover img { width:100%; aspect-ratio:16/10; object-fit:cover; display:block; transition:transform .5s ease; }
-  .card:hover .cover img { transform:scale(1.06); }
+  .cover { position:relative; }
+  .cover img { width:100%; aspect-ratio:16/10; object-fit:cover; display:block; transition:opacity .6s ease; }
+  .cover img.next { position:absolute; inset:0; opacity:0; }
+  .cover img.next.show { opacity:1; }
+  .cover .count { position:absolute; right:10px; bottom:10px; background:rgba(11,37,69,.75); color:#fff; font-size:.75rem; font-weight:600; padding:3px 9px; border-radius:12px; opacity:0; transition:opacity .3s; }
+  .card.sliding .cover .count { opacity:1; }
+  .cover .bar { position:absolute; left:0; bottom:0; height:3px; width:0; background:var(--accent); }
+  .card.sliding .cover .bar { animation:bar 1.8s linear infinite; }
+  @keyframes bar { from { width:0; } to { width:100%; } }
   .card h3 { font-size:1.1rem; margin-bottom:8px; word-break:break-word; color:var(--navy); text-transform:capitalize; }
   .card h3 a { color:var(--navy) !important; }
   .card p { color:var(--muted); font-size:.92rem; flex:1; }
@@ -86,7 +94,7 @@
   /* Scroll animations */
   .reveal { opacity:0; transform:translateY(28px); transition:opacity .7s ease, transform .7s ease; }
   .reveal.in { opacity:1; transform:none; }
-  .card.reveal.in:hover { transform:translateY(-6px); }
+  .card.reveal.in:hover { transform:translateY(-6px) scale(1.05); }
   .edu.reveal.in:hover { transform:translateX(4px); }
   @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:none; } }
   @keyframes popIn { from { opacity:0; transform:scale(.94) translateY(16px); } to { opacity:1; transform:none; } }
@@ -276,6 +284,36 @@ function render() {
   observeReveal(document.querySelectorAll(".card"), true);
 }
 
+// Hover a card: it grows, then after 1 second its cover slides through all the project's images
+function setupSlides(card, images, coverSrc) {
+  if (images.length < 2) return;
+  const cover = card.querySelector(".cover"), base = cover.querySelector("img");
+  const next = document.createElement("img"); next.className = "next"; next.alt = "";
+  const count = document.createElement("span"); count.className = "count";
+  const bar = document.createElement("span"); bar.className = "bar";
+  cover.append(next, count, bar);
+  const order = [coverSrc, ...images.filter(s => s !== coverSrc)];
+  let i = 0, delay, timer;
+  const step = () => {
+    i = (i + 1) % order.length;
+    // hide the top layer instantly (the base already shows the current image), then fade in the new one
+    next.style.transition = "none"; next.classList.remove("show"); void next.offsetWidth; next.style.transition = "";
+    next.onload = () => { if (card.classList.contains("sliding")) requestAnimationFrame(() => next.classList.add("show")); };
+    next.src = order[i];
+    const shown = order[i];
+    setTimeout(() => { if (card.classList.contains("sliding")) base.src = shown; }, 650);
+    count.textContent = `${i + 1} / ${order.length}`;
+  };
+  card.addEventListener("mouseenter", () => {
+    order.slice(1, 4).forEach(src => { new Image().src = src; });   // preload the next few
+    delay = setTimeout(() => { card.classList.add("sliding"); count.textContent = `1 / ${order.length}`; step(); timer = setInterval(step, 1800); }, 1000);
+  });
+  card.addEventListener("mouseleave", () => {
+    clearTimeout(delay); clearInterval(timer); card.classList.remove("sliding");
+    i = 0; base.src = coverSrc; next.classList.remove("show");
+  });
+}
+
 // Use the first README image as the card cover and the first paragraph as the summary the first README image as the cover and the first paragraph as the summary
 const readmeCache = {};
 function loadCover(r) {
@@ -289,7 +327,7 @@ function loadCover(r) {
     const all = [...md.matchAll(/<img[^>]+src="([^"]+)"|!\[[^\]]*\]\(([^)\s]+)/gi)].map(m => m[1] || m[2]);
     const n = CONFIG.covers[r.name] || 1;
     const img = all.length ? [null, all[Math.min(n, all.length) - 1]] : null;
-    if (img) card.querySelector(".cover img").src = img[1];
+    if (img) { card.querySelector(".cover img").src = img[1]; setupSlides(card, all, img[1]); }
     else card.querySelector(".cover").remove();
     const desc = card.querySelector(".desc");
     if (!desc.textContent) {
